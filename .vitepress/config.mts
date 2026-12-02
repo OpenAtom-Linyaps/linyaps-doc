@@ -7,6 +7,7 @@ import { withI18n } from "vitepress-i18n";
 import { sidebar } from "./sidebar";
 import { getNav } from "./nav";
 import versions from "./versions";
+import llmstxt from "vitepress-plugin-llms";
 // https://vitepress.dev/reference/site-config
 
 const latest = versions.default;
@@ -45,6 +46,22 @@ const config: UserConfig = {
       return false;
     },
   ],
+  // 给 AI agent 的文档索引：生成 /llms.txt 与每页的 .md 副本。
+  // domain 用于生成绝对链接，客户端靠 URL 里的 /en/、/guide/<版本>/ 前缀区分语言和版本。
+  vite: {
+    plugins: [
+      llmstxt({
+        domain: "https://linyaps.org.cn",
+        // 首页 hero 里的 title 含 HTML（logo），直接取会写进 llms.txt 首行，显式指定纯文本
+        title: "如意玲珑（Linyaps）文档",
+        description:
+          "如意玲珑是 Linux 跨发行版的软件包管理与分发工具集。文档覆盖安装、构建、调试、发布与命令行参考，提供中英双语及 1.5.x 起的各历史版本。",
+        details: "目录按侧边栏分组，每页另有 Markdown 副本，可在链接后加 .md 直接读取正文。",
+        // 7 个版本 + 中英双语的全量正文有数 MB，对模型没有意义，只保留目录
+        generateLLMsFullTxt: false,
+      }),
+    ],
+  },
   // 缩短文件访问路径
   rewrites: {
     // 首页
